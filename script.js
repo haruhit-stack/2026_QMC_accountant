@@ -214,7 +214,7 @@ function renderHistory() {
     historyList.innerHTML = '<p class="empty-message">会計履歴はありません</p>';
     return;
   }
-  [...ts].reverse().forEach((t) => {
+  [...ts].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).forEach((t) => {
     const x = document.createElement('div');
     const deleteButton = document.createElement('button');
     deleteButton.innerHTML = `
