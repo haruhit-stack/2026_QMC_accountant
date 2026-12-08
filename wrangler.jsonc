@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "qmc-register-dev",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qmc-register-dev",
+      "database_id": "cd873369-ab47-4c49-a445-b074f21d2752"
+    }
+  ]
+}

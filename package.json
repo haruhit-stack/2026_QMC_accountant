@@ -1,0 +1,24 @@
+{
+  "name": "2026_qmc_accoutant",
+  "version": "1.0.0",
+  "description": "QMCレジ\r 九大祭で使用する会計システム。2027年10月末〜11月頭の利用に向けて改善する。\r メニューと人数集計\r 価格は初期値とし、後から編集できるようにする。\r メニュー\t初期価格\t人数区分\t適用できる割引\r 大人\t600円\t大人\tビラ／SNS、付き添い\r 小学生以下（三歳以下を除く）\t400円\t子供\tビラ／SNS\r 三歳以下\t0円\t子供\tなし\r OBOG見放題券\t1,500円\t大人\tなし",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haruhit-stack/2026_QMC_accountant.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/haruhit-stack/2026_QMC_accountant/issues"
+  },
+  "homepage": "https://github.com/haruhit-stack/2026_QMC_accountant#readme",
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}
