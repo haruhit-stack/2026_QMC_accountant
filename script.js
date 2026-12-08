@@ -392,6 +392,14 @@ importFileInput.onchange = importCSV;
 $('clearCartButton').onclick = clearCart;
 $('checkoutButton').onclick = checkout;
 cashReceived.oninput = updateChange;
+document.querySelectorAll(('.cash-buttons button')).forEach((button) => {
+  button.addEventListener('click', () => {
+    const value = button.dataset.cash;
+    
+    cashReceived.value = value ==='exact' ? getTotal() : Number(value);
+    updateChange();
+  });  
+});
 
 renderProducts();
 renderCart();
