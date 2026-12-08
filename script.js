@@ -12,6 +12,7 @@ function yen(n) {
 
 const STORAGE_KEY = 'qmc_register_transactions_v1';
 let currentCart = [];
+let isCheckingOut = false;
 
 // サーバーからデータを保持しておく変数
 let transactionsCache = [];
@@ -128,6 +129,8 @@ function clearCart() {
 }
 
 async function checkout() {
+  if (isCheckingOut) return;
+
   if (!currentCart.length) return showMessage('商品が選択されていません');
   const total = getTotal(),
     received = parseInt(cashReceived.value, 10);
@@ -145,6 +148,8 @@ const t = {
     items: currentCart.map((i) => ({ name: i.name, price: i.price, quantity: i.quantity }))
   };
 
+  isCheckingOut = true;
+  $('checkoutButton').disabled = true;
   try {
     // サーバーへデータを送信する
     const res = await fetch('/api/transactions', {
@@ -163,6 +168,9 @@ const t = {
   } catch (err) {
     console.error(err);
     showMessage('サーバー通信エラー');
+  } finally {
+    isCheckingOut = false;
+    $('checkoutButton').disabled = false;
   }
 }
 
