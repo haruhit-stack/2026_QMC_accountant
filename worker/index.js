@@ -6,6 +6,33 @@ export default {
       return Response.json({ status: 'ok'});
     }
 
+  if(
+    url.pathname === "/api/transactions" && request.method === 'GET'
+  ) {
+    try{
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM transactions ORDER BY timestamp DESC"      ).all();
+
+        const transactions = results.map((row) => ({
+          id: row.id,
+          timestamp: row.timestamp,
+          amount: row.amount,
+          received: row.received,
+          change: row.change,
+          items: JSON.parse(row.items_json)
+        })
+      );
+      return Response.json( transactions );
+      } catch (error) {
+        console.error(error);
+
+      return Response.json(
+        { error: '会計履歴の取得に失敗しました' },
+        { status: 500 }
+      );
+    }
+  }
+
   if(url.pathname.startsWith('/api/')) {
     return Response.json(
       { error: 'このAPIはまだ実装されてません'},
