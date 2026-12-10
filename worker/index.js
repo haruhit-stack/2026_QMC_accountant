@@ -163,8 +163,26 @@ try {
   ).run();
 
   if(result.meta.changes === 0) {
+    const existing = await env.DB.prepare(
+      'SELECT * FROM transactions WHERE id = ?'
+    ).bind(transaction.id).first();
+
+    const sameTransaction =
+    existing !== null &&
+    existing.timestamp === transaction.timestamp &&
+    existing.amount === transaction.amount &&
+    existing.received === transaction.received &&
+    existing.change === transaction.change &&
+    existing.items_json === JSON.stringify(transaction.items);
+
+    if(sameTransaction) {
+      return Response.json(
+        { status: 'already_saved', id: transaction.id },
+        { status: 200 }
+      );
+    }
     return Response.json(
-      { error: 'この会計IDはすでに保存されています' },
+      { error: '同じ会計IDで異なる内容が送信されています' },
       { status: 409 }
     );
   }

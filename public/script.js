@@ -13,6 +13,7 @@ function yen(n) {
 const STORAGE_KEY = 'qmc_register_transactions_v1';
 let currentCart = [];
 let isCheckingOut = false;
+let pendingTransaction = null;
 
 // サーバーからデータを保持しておく変数
 let transactionsCache = [];
@@ -60,6 +61,10 @@ function renderProducts() {
 }
 
 function addToCart(p) {
+    if (pendingTransaction !== null) {
+    showMessage('送信結果が未確定のため、注文を変更できません');
+    return;
+  }
   const x = currentCart.find((i) => i.name === p.name);
   if (x) x.quantity++;
   else currentCart.push({ name: p.name, price: p.price, quantity: 1 });
@@ -67,6 +72,10 @@ function addToCart(p) {
 }
 
 function changeQuantity(name, d) {
+  if (pendingTransaction !== null) {
+    showMessage('送信結果が未確定のため、数量を変更できません');
+    return;
+  }
   const x = currentCart.find((i) => i.name === name);
   if (!x) return;
   x.quantity += d;
@@ -123,11 +132,24 @@ function updateChange() {
 }
 
 function clearCart() {
+  if (pendingTransaction !== null) {
+    showMessage('送信結果が未確定のため、注文を取り消せません');
+    return;
+  }
+  
   currentCart = [];
   cashReceived.value = '';
   renderCart();
 }
+function updatePaymentControls() {
+  const locked = pendingTransaction !== null;
 
+  cashReceived.disabled = locked;
+
+  document.querySelectorAll('.cash-buttons button').forEach((button) => {
+    button.disabled = locked;
+  });
+}
 async function checkout() {
   if (isCheckingOut) return;
 
@@ -139,14 +161,23 @@ async function checkout() {
 
   if (!hasNormalProduct) return showMessage('通常商品を選択してください');
 
-const t = {
-    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    timestamp: new Date().toISOString(),
-    amount: total,
-    received,
-    change: received - total,
-    items: currentCart.map((i) => ({ name: i.name, price: i.price, quantity: i.quantity }))
-  };
+  if(pendingTransaction === null) {
+    pendingTransaction = {
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      timestamp: new Date().toISOString(),
+      amount: total,
+      received,
+      change: received - total,
+      items: currentCart.map((i) => ({
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity
+      }))
+    };
+  }
+
+  const t  = pendingTransaction;
+  updatePaymentControls();
 
   isCheckingOut = true;
   $('checkoutButton').disabled = true;
@@ -159,11 +190,18 @@ const t = {
     });
 
     if (res.ok) {
-      await fetchTransactions(); // キャッシュを最新に更新
-      showMessage('会計は完了しました');
+      pendingTransaction = null;
       clearCart();
+      updatePaymentControls();
+
+      await fetchTransactions();
+      showMessage('会計は完了しました');
+    } else if (res.status === 400) {
+      pendingTransaction = null;
+      updatePaymentControls();
+      showMessage('入力内容に問題がありませす。注文と受取金額を確認してください');
     } else {
-      showMessage('会計の保存に失敗しました');
+      showMessage('保存結果を確認できません。同じ内容を採用してください');
     }
   } catch (err) {
     console.error(err);
